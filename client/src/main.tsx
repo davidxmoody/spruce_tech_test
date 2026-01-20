@@ -13,6 +13,11 @@ function createEmptyBoard(size: number): GameBoard {
   return Array.from({ length: size }, () => Array.from({ length: size }))
 }
 
+function determineCurrentPlayer(board: GameBoard): XorO {
+  const numMoves = board.flat().filter((x) => x).length
+  return numMoves % 2 == 0 ? "X" : "O"
+}
+
 export const Main = () => {
   const boardSize = 3
   const winLength = 3
@@ -20,8 +25,9 @@ export const Main = () => {
   const [board, setBoard] = useState<GameBoard>(() =>
     createEmptyBoard(boardSize),
   )
-  const [currentPlayer, setCurrentPlayer] = useState<XorO>("X")
-  const [result, setResult] = useState<GameResult>("ONGOING")
+
+  const currentPlayer = determineCurrentPlayer(board)
+  const result = calculateResult(board, winLength)
 
   const onClickSquare = (y: number, x: number) => {
     if (board[y][x] !== undefined || result !== "ONGOING") return
@@ -29,15 +35,10 @@ export const Main = () => {
     const newBoard = board.map((row) => [...row])
     newBoard[y][x] = currentPlayer
     setBoard(newBoard)
-
-    setCurrentPlayer(currentPlayer === "X" ? "O" : "X")
-    setResult(calculateResult(newBoard, winLength))
   }
 
   const startNewGame = () => {
     setBoard(createEmptyBoard(boardSize))
-    setCurrentPlayer("X")
-    setResult("ONGOING")
   }
 
   return (
