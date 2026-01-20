@@ -2,6 +2,7 @@ import React, { useState } from "react"
 import { GameBoard, GameResult, XorO } from "./logic/types"
 import Board from "./components/Board"
 import calculateResult from "./logic/calculateResult"
+import ConfigModal from "./components/ConfigModal"
 
 const resultText: Partial<Record<GameResult, string>> = {
   X_WIN: "X wins!",
@@ -19,8 +20,10 @@ function determineCurrentPlayer(board: GameBoard): XorO {
 }
 
 export const Main = () => {
-  const boardSize = 3
-  const winLength = 3
+  const [boardSize, setBoardSize] = useState(3)
+  const [winLength, setWinLength] = useState(3)
+
+  const [modalOpen, setModalOpen] = useState(false)
 
   const [board, setBoard] = useState<GameBoard>(() =>
     createEmptyBoard(boardSize),
@@ -56,12 +59,35 @@ export const Main = () => {
         <>
           <div className="text-xl">{resultText[result]}</div>
           <button
-            className="bg-white hover:bg-gray-100 text-gray-800 font-semibold py-2 px-4 border border-gray-400 rounded shadow"
             onClick={startNewGame}
+            className="px-4 py-2 rounded-md border border-gray-400
+             text-gray-800 hover:bg-gray-100"
           >
             New game
           </button>
         </>
+      ) : null}
+
+      <button
+        className="px-4 py-2 rounded-md border border-gray-400
+             text-gray-800 hover:bg-gray-100"
+        onClick={() => setModalOpen(true)}
+      >
+        Change board size
+      </button>
+
+      {modalOpen ? (
+        <ConfigModal
+          initialBoardSize={boardSize}
+          initialWinLength={winLength}
+          onCancel={() => setModalOpen(false)}
+          onConfirm={(values) => {
+            setBoardSize(values.boardSize)
+            setWinLength(values.winLength)
+            setBoard(createEmptyBoard(values.boardSize))
+            setModalOpen(false)
+          }}
+        />
       ) : null}
     </div>
   )
