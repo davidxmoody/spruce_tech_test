@@ -107,6 +107,7 @@ export function getGame(id: number) {
       g.win_length,
       g.result,
       g.winner_id,
+
       COALESCE(
         (
           SELECT json_group_array(
@@ -121,18 +122,23 @@ export function getGame(id: number) {
           WHERE m.game_id = g.id
         ), '[]'
       ) AS moves,
+
       (
         SELECT json_group_array(
           json_object(
-            'id', p.id,
-            'name', p.name
+            'id', id,
+            'name', name
           )
         )
-        FROM game_players gp
-        LEFT JOIN players p ON gp.player_id = p.id
-        WHERE gp.game_id = g.id
-        ORDER BY gp.player_order ASC
+        FROM (
+          SELECT p.id, p.name
+          FROM game_players gp
+          LEFT JOIN players p ON gp.player_id = p.id
+          WHERE gp.game_id = g.id
+          ORDER BY gp.player_order ASC
+        )
       ) AS players
+
     FROM games g
     WHERE g.id = ?
   `)
