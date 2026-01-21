@@ -3,7 +3,7 @@ import { GameBoard, XorO } from "../logic/types"
 
 interface Props {
   board: GameBoard
-  currentPlayer: XorO
+  nextSymbol: XorO
   disabled: boolean
   onClickSquare: (y: number, x: number) => void
 }
@@ -11,7 +11,7 @@ interface Props {
 export default function Board(props: Props) {
   const hoverHint = props.disabled ? null : (
     <div className="opacity-0 group-hover:opacity-20 transition-opacity duration-200">
-      {props.currentPlayer}
+      {props.nextSymbol}
     </div>
   )
 

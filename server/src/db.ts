@@ -199,20 +199,20 @@ export function makeMove(args: {
 }
 
 export function getPlayerCurrentGame(playerId: number) {
-  const mostRecentOngoingGame = db
+  const currentGame = db
     .prepare(
       `SELECT g.id
        FROM games g
        LEFT JOIN game_players gp ON g.id = gp.game_id
-       WHERE gp.player_id = ? and g.result = 'ONGOING'
+       WHERE gp.player_id = ?
        ORDER BY g.created_at DESC
        LIMIT 1`,
     )
     .get(playerId) as undefined | { id: number }
 
-  if (!mostRecentOngoingGame) {
+  if (!currentGame) {
     return { currentGame: null }
   }
 
-  return { currentGame: getGame(mostRecentOngoingGame.id) }
+  return { currentGame: getGame(currentGame.id) }
 }
