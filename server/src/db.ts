@@ -197,3 +197,22 @@ export function makeMove(args: {
 
   return transaction()
 }
+
+export function getPlayerCurrentGame(playerId: number) {
+  const mostRecentOngoingGame = db
+    .prepare(
+      `SELECT g.id
+       FROM games g
+       LEFT JOIN game_players gp ON g.id = gp.game_id
+       WHERE gp.player_id = ? and g.result = 'ONGOING'
+       ORDER BY g.created_at DESC
+       LIMIT 1`,
+    )
+    .get(playerId) as undefined | { id: number }
+
+  if (!mostRecentOngoingGame) {
+    return { currentGame: null }
+  }
+
+  return { currentGame: getGame(mostRecentOngoingGame.id) }
+}

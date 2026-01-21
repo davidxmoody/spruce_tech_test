@@ -6,6 +6,7 @@ import {
   getAllPlayersWithStats,
   getGame,
   getPlayer,
+  getPlayerCurrentGame,
   makeMove,
 } from "./db"
 
@@ -40,6 +41,12 @@ app.get("/players/:id", (req, res) => {
   const id = parseInt(req.params.id, 10)
   const player = getPlayer(id)
   res.json(player)
+})
+
+app.get("/players/:id/games/current", (req, res) => {
+  const id = parseInt(req.params.id, 10)
+  const game = getPlayerCurrentGame(id)
+  res.json(game)
 })
 
 app.post("/games", (req, res) => {
