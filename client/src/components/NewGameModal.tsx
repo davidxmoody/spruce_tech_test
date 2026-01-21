@@ -1,11 +1,12 @@
 import React, { useState } from "react"
+import useSWR from "swr"
+import { SERVER_URL } from "../config"
 
 const minSize = 3
 const maxSize = 15
 
 interface Props {
-  initialBoardSize: number
-  initialWinLength: number
+  playerId: number
   onCancel: () => void
   onConfirm: (values: {
     boardSize: number
@@ -14,9 +15,21 @@ interface Props {
   }) => void
 }
 
+interface Player {
+  id: number
+  name: string
+}
+
+const fetcher = (url: string) => fetch(url).then((res) => res.json())
+
 export default function NewGameModal(props: Props) {
-  const [boardSize, setBoardSize] = useState(props.initialBoardSize)
-  const [winLength, setWinLength] = useState(props.initialWinLength)
+  const [boardSize, setBoardSize] = useState(minSize)
+  const [winLength, setWinLength] = useState(minSize)
+  const [opponentId, setOpponentId] = useState<number | null>(null)
+
+  const { data: players } = useSWR<Player[]>(`${SERVER_URL}/players`, fetcher)
+
+  const opponentOptions = players?.filter((p) => p.id !== props.playerId) ?? []
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center">
@@ -43,7 +56,7 @@ export default function NewGameModal(props: Props) {
           />
         </div>
 
-        <div className="mb-6">
+        <div className="mb-4">
           <label className="block text-sm font-medium mb-1">
             Win length: {winLength}
           </label>
@@ -59,6 +72,28 @@ export default function NewGameModal(props: Props) {
           />
         </div>
 
+        <div className="mb-6">
+          <label className="block text-sm font-medium mb-1">Opponent</label>
+          <select
+            value={opponentId ?? ""}
+            onChange={(e) =>
+              setOpponentId(
+                e.target.value === "" ? null : Number(e.target.value),
+              )
+            }
+            className="w-full rounded-md border border-gray-300 p-2"
+          >
+            <option value="" disabled>
+              Select opponent
+            </option>
+            {opponentOptions.map((player) => (
+              <option key={player.id} value={player.id}>
+                {player.name}
+              </option>
+            ))}
+          </select>
+        </div>
+
         <div className="flex justify-end gap-2">
           <button
             onClick={props.onCancel}
@@ -69,9 +104,16 @@ export default function NewGameModal(props: Props) {
           </button>
 
           <button
-            onClick={() => props.onConfirm({ boardSize, winLength, opponentId: 3 })}
+            disabled={opponentId === null}
+            onClick={() =>
+              props.onConfirm({
+                boardSize,
+                winLength,
+                opponentId: opponentId!,
+              })
+            }
             className="px-4 py-2 rounded-md bg-gray-800 text-white
-             hover:bg-gray-900"
+             hover:bg-gray-900 disabled:opacity-50"
           >
             Start new game
           </button>

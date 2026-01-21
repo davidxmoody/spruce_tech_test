@@ -145,8 +145,7 @@ export default function PlayableGame(props: Props) {
 
       {modalOpen ? (
         <NewGameModal
-          initialBoardSize={3}
-          initialWinLength={3}
+          playerId={props.playerId}
           onCancel={() => setModalOpen(false)}
           onConfirm={startNewGame}
         />
