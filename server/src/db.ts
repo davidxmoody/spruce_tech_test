@@ -62,7 +62,7 @@ export function getAllPlayersWithStats() {
     LEFT JOIN game_players gp ON p.id = gp.player_id
     LEFT JOIN games g ON g.id = gp.game_id
     GROUP BY p.id, p.name
-    ORDER BY wins DESC
+    ORDER BY wins DESC, losses ASC, draws DESC, p.name ASC
   `)
   return stmt.all()
 }
