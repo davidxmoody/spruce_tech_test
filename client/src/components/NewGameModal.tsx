@@ -7,10 +7,14 @@ interface Props {
   initialBoardSize: number
   initialWinLength: number
   onCancel: () => void
-  onConfirm: (values: { boardSize: number; winLength: number }) => void
+  onConfirm: (values: {
+    boardSize: number
+    winLength: number
+    opponentId: number
+  }) => void
 }
 
-export default function ConfigModal(props: Props) {
+export default function NewGameModal(props: Props) {
   const [boardSize, setBoardSize] = useState(props.initialBoardSize)
   const [winLength, setWinLength] = useState(props.initialWinLength)
 
@@ -65,7 +69,7 @@ export default function ConfigModal(props: Props) {
           </button>
 
           <button
-            onClick={() => props.onConfirm({ boardSize, winLength })}
+            onClick={() => props.onConfirm({ boardSize, winLength, opponentId: 3 })}
             className="px-4 py-2 rounded-md bg-gray-800 text-white
              hover:bg-gray-900"
           >

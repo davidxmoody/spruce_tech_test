@@ -87,7 +87,7 @@ export function createGame(args: {
       insertGamePlayerStmt.run(game.id, playerId, playerOrder)
     })
 
-    return game
+    return getGame(game.id)
   })
 
   return transaction()

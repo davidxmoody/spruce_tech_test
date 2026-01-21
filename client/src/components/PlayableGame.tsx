@@ -1,7 +1,7 @@
 import React, { useState } from "react"
 import { GameBoard, GameResult, XorO } from "../logic/types"
 import Board from "./Board"
-import ConfigModal from "./ConfigModal"
+import NewGameModal from "./NewGameModal"
 import { SERVER_URL } from "../config"
 import useSWR, { mutate } from "swr"
 
@@ -31,26 +31,26 @@ function numMoves(game: Game): number {
   return game.board.flat().filter((x) => x).length
 }
 
+function isNextMoveOurs(game: Game, playerId: number) {
+  return (
+    game.result === "ONGOING" &&
+    game.players[numMoves(game) % game.players.length]?.id === playerId
+  )
+}
+
 export default function PlayableGame(props: Props) {
+  const [modalOpen, setModalOpen] = useState(false)
+
   const { data } = useSWR<{ currentGame: Game | null }>(
     `${SERVER_URL}/players/${props.playerId}/games/current`,
     fetcher,
     { refreshInterval: 1000 },
   )
 
-  const [modalOpen, setModalOpen] = useState(false)
-
-  const isNextMoveOurs =
-    !!data?.currentGame &&
-    data.currentGame.result === "ONGOING" &&
-    data.currentGame.players[
-      numMoves(data.currentGame) % data.currentGame.players.length
-    ]?.id === props.playerId
-
   const onClickSquare = async (y: number, x: number) => {
     if (
-      !isNextMoveOurs ||
       !data?.currentGame ||
+      !isNextMoveOurs(data.currentGame, props.playerId) ||
       data.currentGame.board[y][x] !== null
     ) {
       return
@@ -73,13 +73,44 @@ export default function PlayableGame(props: Props) {
       )
       const newData = await res.json()
 
-      console.log(newData)
+      mutate(
+        `${SERVER_URL}/players/${props.playerId}/games/current`,
+        { currentGame: newData },
+        false,
+      )
+    } catch (e) {
+      console.error(e)
+    }
+  }
+
+  const startNewGame = async ({
+    boardSize,
+    winLength,
+    opponentId,
+  }: {
+    boardSize: number
+    winLength: number
+    opponentId: number
+  }) => {
+    try {
+      const res = await fetch(`${SERVER_URL}/games`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          players: [props.playerId, opponentId],
+          boardSize,
+          winLength,
+        }),
+      })
+      const newData = await res.json()
 
       mutate(
         `${SERVER_URL}/players/${props.playerId}/games/current`,
         { currentGame: newData },
         false,
       )
+
+      setModalOpen(false)
     } catch (e) {
       console.error(e)
     }
@@ -92,7 +123,7 @@ export default function PlayableGame(props: Props) {
           <Board
             board={data.currentGame.board}
             nextSymbol={numMoves(data.currentGame) % 2 === 0 ? "X" : "O"}
-            disabled={!isNextMoveOurs}
+            disabled={!isNextMoveOurs(data.currentGame, props.playerId)}
             onClickSquare={onClickSquare}
           />
 
@@ -113,17 +144,11 @@ export default function PlayableGame(props: Props) {
       </button>
 
       {modalOpen ? (
-        <ConfigModal
+        <NewGameModal
           initialBoardSize={3}
           initialWinLength={3}
           onCancel={() => setModalOpen(false)}
-          onConfirm={(values) => {
-            // TODO
-            // setBoardSize(values.boardSize)
-            // setWinLength(values.winLength)
-            // setBoard(createEmptyBoard(values.boardSize))
-            setModalOpen(false)
-          }}
+          onConfirm={startNewGame}
         />
       ) : null}
     </div>
