@@ -21,12 +21,6 @@ interface Game {
 
 const fetcher = (url: string) => fetch(url).then((res) => res.json())
 
-const resultText: Partial<Record<GameResult, string>> = {
-  X_WIN: "X wins!",
-  O_WIN: "O wins!",
-  DRAW: "It's a draw",
-}
-
 function numMoves(game: Game): number {
   return game.board.flat().filter((x) => x).length
 }
@@ -36,6 +30,22 @@ function isNextMoveOurs(game: Game, playerId: number) {
     game.result === "ONGOING" &&
     game.players[numMoves(game) % game.players.length]?.id === playerId
   )
+}
+
+function getResultText(game: Game, playerId: number) {
+  if (game.result === "DRAW") {
+    return "It's a draw"
+  }
+
+  if (game.result === "X_WIN" || game.result === "O_WIN") {
+    return game.winnerId === playerId ? "You win!" : "You lost"
+  }
+
+  if (isNextMoveOurs(game, playerId)) {
+    return "Your move"
+  }
+
+  return `Waiting for ${game.players.find((p) => p.id != playerId)?.name}...`
 }
 
 export default function PlayableGame(props: Props) {
@@ -116,10 +126,14 @@ export default function PlayableGame(props: Props) {
     }
   }
 
+  if (!data) {
+    return <div />
+  }
+
   return (
-    <div>
-      {data?.currentGame ? (
-        <div>
+    <div className="flex flex-col gap-10 items-center">
+      {data.currentGame ? (
+        <>
           <Board
             board={data.currentGame.board}
             nextSymbol={numMoves(data.currentGame) % 2 === 0 ? "X" : "O"}
@@ -127,21 +141,20 @@ export default function PlayableGame(props: Props) {
             onClickSquare={onClickSquare}
           />
 
-          {data.currentGame.result !== "ONGOING" ? (
-            <div className="text-xl">{resultText[data.currentGame.result]}</div>
-          ) : null}
-        </div>
-      ) : (
-        <div>No current game</div>
-      )}
+          <div className="text-xl">
+            {getResultText(data.currentGame, props.playerId)}
+          </div>
+        </>
+      ) : null}
 
-      <button
-        className="px-4 py-2 rounded-md border border-gray-400
-             text-gray-800 hover:bg-gray-100"
-        onClick={() => setModalOpen(true)}
-      >
-        New game
-      </button>
+      {!data.currentGame || data.currentGame.result !== "ONGOING" ? (
+        <button
+          className="px-4 py-2 rounded-md border border-gray-400 text-gray-800 hover:bg-gray-100 w-64"
+          onClick={() => setModalOpen(true)}
+        >
+          New game
+        </button>
+      ) : null}
 
       {modalOpen ? (
         <NewGameModal
