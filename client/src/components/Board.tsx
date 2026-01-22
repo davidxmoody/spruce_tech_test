@@ -1,5 +1,5 @@
 import React from "react"
-import { GameBoard, XorO } from "../logic/types"
+import { GameBoard, XorO } from "../types"
 
 interface Props {
   board: GameBoard

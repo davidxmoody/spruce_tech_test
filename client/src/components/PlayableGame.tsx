@@ -1,5 +1,5 @@
 import React, { useState } from "react"
-import { GameBoard, GameResult, XorO } from "../logic/types"
+import { GameBoard, GameResult } from "../types"
 import Board from "./Board"
 import NewGameModal from "./NewGameModal"
 import { SERVER_URL } from "../config"
