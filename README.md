@@ -4,6 +4,8 @@ This is an implementation of Tic-Tac-Toe. I ended up going a bit further than or
 
 See below for my thought process around some of the design decisions and how I'd change/refactor it if it were to become a production app.
 
+https://github.com/user-attachments/assets/e9a47dda-1eb5-4a73-88fa-52a5a632b112
+
 ## Expanded board size
 
 It was left unspecified exactly how the game should play with larger board sizes. I thought it probably wouldn't be very fun to have to make a full line of 15 on a 15x15 board so added a separate "win length" option (ranging from 3 up to the board size).
