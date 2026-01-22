@@ -14,7 +14,7 @@ The result calculation is ideal for a TDD kind of approach so that was how I wor
 
 I decided to keep the visual style intentionally simple and monochrome.
 
-I had no previous experience with Tailwind and used ChatGPT to save time scaffolding most of the major components (modal, scoreboard and name form). It seems similar to plenty of other component libraries I've used though and I could probably give a good guess at how most of the CSS classes are implemented.
+I was new to Tailwind and used ChatGPT to assist with scaffolding some of the components (modal, scoreboard and name form).
 
 The only major thing I added to the regular game was a visual indicator on hover of which symbol was about to be input into a cell.
 
@@ -32,11 +32,11 @@ There isn't much other state to manage and most of it is local to the components
 
 The server is a simple express server. I mostly used standard REST conventions.
 
-One thing not included here which would be essential for any production app is better input validation and error handling. I included a bit of an example of this in the `/players` POST route but omitted it in the rest.
+I did not include proper input validation and error handling for most of the routes. The `/players` POST route has a minimal example of how it could be done.
 
-I've used `zod` and `io-ts` before which are both decent options for using a schema to both validate incoming data as well as providing a TypeScript type for the output.
+I've used `zod` and `io-ts` before which are both decent options for using a schema to both validate incoming data as well as providing a TypeScript type for the output. They would be good for input validation here.
 
-I would probably also split up the long file with routers or something. Also proper logging and error monitoring would be essential.
+I would probably also split up the long file with routers or something. I would also add proper logging and error monitoring.
 
 ## Database
 
@@ -54,4 +54,4 @@ For most kinds of data, I would normally try to design the database schema with 
 
 Most of the queries are fairly simple joins. The most complex ones use JSON aggregation and sub-queries. They return data in a nice shape but do start to become a bit hard to read and have the potential to introduce some subtle bugs.
 
-I would also add proper tests. Probably a smaller number for the REST API main routes and then more specific cases for the DB, game board reconstruction and result calculation. I'd also probably refactor to move more of the game logic stuff outside of the DB layer. Also UI test to test the whole thing end-to-end.
+I would also improve testing. I would have most of the tests be fast unit tests covering things like game logic and move validation. That would require some refactoring to move some of that logic out of the DB layer where it's currently a bit mixed in. I would then add a smaller number of API tests covering the routes and persistence. Then finally at least one full end-to-end UI test.
